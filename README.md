@@ -24,7 +24,7 @@ good design, so the results really differ.
 | `interface-design` | [Interface Design](https://github.com/Dammyjay93/interface-design) | MIT | opt-in |
 | `baseline` | The model with no design skill, as a control | n/a | opt-in |
 
-The contenders are **not bundled**: the installer downloads each one from its own repository
+The contenders are **not bundled**: on first use the arena downloads each one from its own repository
 (skill folder only), so you always get the authors' latest version under their own license.
 To add a contender, append it to
 [`skills/design-arena/contenders.json`](skills/design-arena/contenders.json).
@@ -32,12 +32,16 @@ To add a contender, append it to
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Luis-lhgdf/design-arena/main/install.sh | bash
+npx skills add Luis-lhgdf/design-arena
 ```
 
-Or clone and run `bash install.sh` (`--project` installs into `./.claude/skills` instead of
-`~/.claude/skills`; `--all` also downloads the opt-in contenders). Requires `git` and Node 18+.
-Playwright is optional (screenshots and health checks).
+Works on Windows, macOS and Linux, with Claude Code, Cursor, Codex and the other agents the
+[`skills`](https://github.com/vercel-labs/skills) CLI supports. Add `-g` to install it for every
+project instead of only the current one.
+
+Requires `git` and Node 18+. Playwright is optional (screenshots and health checks). The contender
+skills download automatically the first time you run an arena; to fetch or update them ahead of
+time, run `node <skill folder>/scripts/arena.mjs install` (`--all` includes the opt-in ones).
 
 ## Use
 
@@ -57,7 +61,7 @@ In Claude Code:
 5. Optional: polish the winner, remix ("B's typography with D's colors"), or keep building with the
    winning skill.
 
-`node ~/.claude/skills/design-arena/scripts/arena.mjs stats` shows each skill's win rate over your
+`node <skill folder>/scripts/arena.mjs stats` shows each skill's win rate over your
 arenas; `--quick` uses it to field your two favorites.
 
 ## Cost
@@ -74,8 +78,7 @@ skills/design-arena/
 ├── contenders.json             who competes
 ├── templates/brief.md          the shared brief format
 └── scripts/
-    ├── arena.mjs               init · shoot · gallery · pick · stats
-    └── install-contenders.sh   downloads the contender skills
+    └── arena.mjs               init · shoot · gallery · pick · stats · install
 ```
 
 ## License

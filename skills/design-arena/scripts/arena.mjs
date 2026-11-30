@@ -6,10 +6,12 @@
 //   arena.mjs shoot   <runDir>
 //   arena.mjs pick    <runDir> <letter> [note...]
 //   arena.mjs stats
+//   arena.mjs install [--all | id ...]   (init also installs missing contenders on its own)
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = path.resolve(HERE, '..');
@@ -42,6 +44,43 @@ function skillDirOf(c) {
   return c.builtin ? null : path.join(ARENA_HOME, 'contenders', c.id, c.skillPath);
 }
 
+function isInstalled(c) {
+  return c.builtin || fs.existsSync(path.join(skillDirOf(c), 'SKILL.md'));
+}
+
+// ---------------------------------------------------------------- install
+// Downloads (or updates) contender skills from their own repositories. Only the skill folder is
+// checked out (sparse, blob-less clone), so each one stays small. Runs git directly (no shell), so
+// it behaves the same on Windows, macOS and Linux.
+function install(ids) {
+  const all = contenders().filter((c) => !c.builtin);
+  const list = ids === 'all' ? all : ids.length ? all.filter((c) => ids.includes(c.id)) : all.filter((c) => c.enabled);
+  const git = (args, opts = {}) => execFileSync('git', args, { stdio: ['ignore', 'ignore', 'inherit'], ...opts });
+  try { execFileSync('git', ['--version'], { stdio: 'ignore' }); } catch { die('git is required: https://git-scm.com/downloads'); }
+
+  let failed = 0;
+  for (const c of list) {
+    const dir = path.join(ARENA_HOME, 'contenders', c.id);
+    try {
+      if (isInstalled(c) && fs.existsSync(path.join(dir, '.git'))) {
+        console.error(`↻ updating ${c.id}`);
+        try { git(['-C', dir, 'pull', '-q', '--depth', '1']); } catch { console.error(`  (could not update ${c.id}, keeping the installed copy)`); }
+      } else {
+        console.error(`↓ installing ${c.id} from ${c.repo}`);
+        fs.rmSync(dir, { recursive: true, force: true });
+        fs.mkdirSync(path.dirname(dir), { recursive: true });
+        git(['clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', c.repo, dir]);
+        git(['-C', dir, 'sparse-checkout', 'set', '--no-cone', `/${c.skillPath}/`, '/LICENSE*', '/README*']);
+      }
+    } catch (e) {
+      console.error(`  ✗ ${c.id}: ${e.message.split('\n')[0]}`);
+    }
+    if (isInstalled(c)) console.error(`  ✓ ${c.id}`);
+    else { failed++; console.error(`  ✗ ${c.id}: SKILL.md not found at ${c.skillPath} (fix skillPath in contenders.json)`); }
+  }
+  return failed;
+}
+
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -64,12 +103,12 @@ function init(run) {
   if (picked.length < 2) die('an arena needs at least 2 contenders');
   if (picked.length > LETTERS.length) die(`at most ${LETTERS.length} contenders`);
 
-  const missing = picked.filter((id) => {
-    const d = skillDirOf(byId[id]);
-    return d && !fs.existsSync(path.join(d, 'SKILL.md'));
-  });
+  const missing = picked.filter((id) => !isInstalled(byId[id]));
   if (missing.length) {
-    die(`not installed: ${missing.join(', ')}\nrun: bash "${path.join(HERE, 'install-contenders.sh')}" ${missing.join(' ')}`);
+    // First run: fetch the contenders this arena needs. Progress goes to stderr; stdout stays JSON.
+    install(missing);
+    const still = missing.filter((id) => !isInstalled(byId[id]));
+    if (still.length) die(`could not install: ${still.join(', ')} (see messages above)`);
   }
 
   fs.mkdirSync(path.join(run, '.arena'), { recursive: true });
@@ -342,5 +381,6 @@ switch (cmd) {
   case 'shoot': await shoot(pos[0]); break;
   case 'pick': pick(pos[0], pos[1], pos.slice(2).join(' ')); break;
   case 'stats': stats(); break;
-  default: die('commands: init | gallery | shoot | pick | stats');
+  case 'install': process.exitCode = install(flags.all ? 'all' : pos) ? 1 : 0; break;
+  default: die('commands: init | gallery | shoot | pick | stats | install');
 }

@@ -48,8 +48,9 @@ directory and write `brief.md` there from `<arena>/templates/brief.md`.
 node "<arena>/scripts/arena.mjs" init "<run>" [--only ...] [--add ...]
 ```
 
-If it reports contenders not installed, run the `install-contenders.sh` command it prints, then
-`init` again. `init` shuffles the contenders onto letters A, B, C... and prints, for each letter,
+On first use, `init` downloads the contender skills it needs into `~/.design-arena/contenders`
+(needs `git`; progress is printed on stderr, the result on stdout). If a download fails, tell the
+user, or rerun with `--only` on the contenders that are installed. `init` shuffles the contenders onto letters A, B, C... and prints, for each letter,
 its contender `id`, `skillDir` and `outDir`. Keep this mapping to yourself: never tell the user
 which skill is behind which letter before they vote.
 

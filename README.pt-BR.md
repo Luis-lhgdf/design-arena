@@ -24,7 +24,7 @@ ideia diferente de bom design, então os resultados mudam de verdade.
 | `interface-design` | [Interface Design](https://github.com/Dammyjay93/interface-design) | MIT | opcional |
 | `baseline` | O modelo sem skill de design, como grupo de controle | n/a | opcional |
 
-As concorrentes **não vêm junto** neste repositório: o instalador baixa cada uma do repositório
+As concorrentes **não vêm junto** neste repositório: no primeiro uso, a arena baixa cada uma do repositório
 original (só a pasta da skill), então você sempre usa a versão mais recente, com a licença dos
 autores. Para adicionar uma concorrente, inclua uma entrada em
 [`skills/design-arena/contenders.json`](skills/design-arena/contenders.json).
@@ -32,12 +32,16 @@ autores. Para adicionar uma concorrente, inclua uma entrada em
 ## Instalação
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Luis-lhgdf/design-arena/main/install.sh | bash
+npx skills add Luis-lhgdf/design-arena
 ```
 
-Ou clone o repositório e rode `bash install.sh` (`--project` instala em `./.claude/skills` em vez
-de `~/.claude/skills`; `--all` baixa também as concorrentes opcionais). Precisa de `git` e
-Node 18+. O Playwright é opcional (prints e verificação de páginas quebradas).
+Funciona no Windows, macOS e Linux, com Claude Code, Cursor, Codex e os outros agentes suportados
+pela CLI [`skills`](https://github.com/vercel-labs/skills). Use `-g` para instalar em todos os
+projetos, e não só no atual.
+
+Precisa de `git` e Node 18+. O Playwright é opcional (prints e verificação de páginas quebradas).
+As skills concorrentes são baixadas sozinhas na primeira disputa; para baixar ou atualizar antes,
+rode `node <pasta da skill>/scripts/arena.mjs install` (`--all` inclui as opcionais).
 
 ## Como usar
 
@@ -58,7 +62,7 @@ No Claude Code:
 5. Opcional: refinar a vencedora, misturar ("a tipografia da B com as cores da D") ou seguir
    construindo com a skill vencedora.
 
-`node ~/.claude/skills/design-arena/scripts/arena.mjs stats` mostra a taxa de vitória de cada
+`node <pasta da skill>/scripts/arena.mjs stats` mostra a taxa de vitória de cada
 skill nas suas disputas; o `--quick` usa esse histórico para escalar as suas duas favoritas.
 
 ## Custo
