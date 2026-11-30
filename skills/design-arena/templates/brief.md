@@ -25,4 +25,5 @@
 - Deliver ONE static page: `index.html` plus any local assets in the same folder. No build step, no backend, no framework that needs compiling. CDN scripts, CDN stylesheets and web fonts are fine.
 - Visual quality is the only goal. Forms, links and buttons may be inert. Use realistic sample data, never "Lorem ipsum".
 - It must look right at 1440px and at 390px wide.
+- This is a design round, not a production delivery. Spend the time on the look. Skip the skill's production steps: repeated QA or consistency passes, audits, multi-width screenshot sweeps, share/OG images, credits pages, documentation files. One quick visual check at 1440px and 390px is enough. Aim to finish in about 15 minutes. Production polish happens later, only on the version the user picks.
 - Language of all on-page copy: {language}.

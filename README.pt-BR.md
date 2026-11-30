@@ -16,6 +16,21 @@ Por que existe: as skills de "variações" geram várias versões com **um** mé
 **métodos diferentes**, escritos por pessoas diferentes, com ideias diferentes de bom design.
 Os resultados mudam de verdade, e o histórico de votos mostra qual escola combina com você.
 
+## Veja um exemplo real
+
+Pedido: *"landing page da Coffee, cafeteria com torrefação própria, muito profissional, com efeitos
+de café"*. As quatro skills receberam o mesmo brief e desenharam ao mesmo tempo:
+
+| A | B |
+|---|---|
+| ![Versão A](assets/exemplo/a.jpg) | ![Versão B](assets/exemplo/b.jpg) |
+| **C** | **D** |
+| ![Versão C](assets/exemplo/c.jpg) | ![Versão D](assets/exemplo/d.jpg) |
+
+**[Experimente na página do projeto →](https://luisfonseca.com.br/design-arena)** Lá você vê as
+quatro páginas inteiras, no desktop e no celular, escolhe a sua favorita às cegas e só então
+revela qual skill fez cada uma.
+
 ## O que acontece quando você roda `/design-arena`
 
 ```

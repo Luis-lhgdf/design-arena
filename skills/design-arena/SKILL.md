@@ -119,6 +119,11 @@ skill and the arena rules disagree on deliverable format, the arena rules win: o
 index.html (plus local assets) in <outDir>. Work only inside <outDir>: run commands from there and
 put any scratch or config files the skill creates there. Do not open the other contenders' folders.
 
+This round is judged on design only. Follow the skill's design method fully, but skip its
+production steps (repeated QA or consistency passes, audits, screenshot sweeps at many widths,
+share images, credits pages, docs): one quick look at 1440px and 390px is enough. Aim for about
+15 minutes. Polish for production comes later, only on the version the user picks.
+
 The user watches a live page. Report progress with this command, 3 to 6 times while you work
 (after reading the skill, after choosing a direction, after the first full draft, after polishing):
   node "<arena>/scripts/arena.mjs" event "<run>" <LETTER> progress "<short line, in <language>>"
@@ -167,14 +172,13 @@ Either way `gallery.html` is written in the run folder (an offline copy of the a
 names revealed) and the result is logged in `~/.design-arena/history.jsonl`. Tell the user which
 skill was behind each letter and the winning skill's id.
 
-## 5. What next (offer, do not do unprompted)
+## 5. After the vote
 
-- **Polish the winner**: one subagent, same winning skill, refining `<run>/<LETTER>/index.html` in
-  place with the user's note. Keep identity, tighten craft.
-- **Remix**: a new round where every contender gets the brief plus the user's note on what they
-  liked (for example "B's typography, D's colors") as pinned direction.
-- **Go on with the winner**: build the next pages or the real implementation using only the
-  winning skill.
+This is where production work starts, and only on the chosen version: the checks, fixes and
+details the arena round skipped. Ask in one line what they want to finish in it. Do the adjustments with the
+winning skill only (one subagent refining `<run>/<LETTER>/index.html` in place, keeping its
+identity), and only when they ask. If they liked pieces of several versions, a new round with
+their note as pinned direction is possible, but do not push it.
 
 `node "<arena>/scripts/arena.mjs" stats` shows each skill's win rate across all arenas; use it to
 suggest a `--quick` field to frequent users.

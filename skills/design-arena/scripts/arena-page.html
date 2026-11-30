@@ -224,10 +224,10 @@ const T = PT ? {
   voteTitle: 'Hora de votar. <em>Qual é a mais bonita?</em>', voteSub: 'Escolha uma letra. Os nomes só aparecem depois.',
   none: 'Nenhuma', note: 'Por quê? (opcional: o que gostou, o que mudaria)', confirm: (l) => l ? `Votar na ${l}` : 'Escolha uma letra',
   confirmNone: 'Confirmar: nenhuma', sending: 'Enviando…',
-  staticVote: 'Diga a letra escolhida ao Claude no terminal.', copied: (m) => `Copiado: "${m}"`,
+  staticVote: 'Diga a letra escolhida para o seu agente.', copied: (m) => `Copiado: "${m}"`,
   wonTitle: (l, n) => `Vencedora: <em>${l}</em> · ${n}`, noWinner: 'Nenhuma convenceu desta vez.',
-  wonSub: 'Voto registrado. Volte ao Claude para polir a vencedora, fazer um remix ou seguir com ela.',
-  voteFail: 'Não deu para registrar o voto. Tente de novo ou diga a letra ao Claude.',
+  wonSub: 'Voto registrado. Agora fale com o seu agente para finalizar os últimos detalhes.',
+  voteFail: 'Não deu para registrar o voto. Tente de novo ou diga a letra para o seu agente.',
   hint: '← → para trocar', variant: 'Versão',
 } : {
   steps: ['Brief', 'Designing', 'Vote', 'Reveal'],
@@ -244,10 +244,10 @@ const T = PT ? {
   voteTitle: 'Time to vote. <em>Which one is the most beautiful?</em>', voteSub: 'Pick a letter. Names appear after.',
   none: 'None', note: 'Why? (optional: what you liked, what you would change)', confirm: (l) => l ? `Vote for ${l}` : 'Pick a letter',
   confirmNone: 'Confirm: none', sending: 'Sending…',
-  staticVote: 'Tell Claude your letter in the terminal.', copied: (m) => `Copied: "${m}"`,
+  staticVote: 'Tell your agent which letter you picked.', copied: (m) => `Copied: "${m}"`,
   wonTitle: (l, n) => `Winner: <em>${l}</em> · ${n}`, noWinner: 'None of them won this time.',
-  wonSub: 'Vote saved. Go back to Claude to polish the winner, remix, or keep building with it.',
-  voteFail: 'Could not save the vote. Try again, or tell Claude your letter.',
+  wonSub: 'Vote saved. Now tell your agent what to finish up.',
+  voteFail: 'Could not save the vote. Try again, or tell your agent your letter.',
   hint: '← → to switch', variant: 'Variant',
 };
 document.documentElement.lang = PT ? 'pt-BR' : 'en';

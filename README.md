@@ -16,6 +16,21 @@ Why: existing "variant" skills generate several takes with **one** method. Here 
 methods** compete, written by different people with different ideas of good design. The results
 really differ, and your voting record shows which school fits you.
 
+## See a real example
+
+Request: *"landing page for Coffee, a café with its own roastery, very professional, with coffee
+effects"*. The four skills got the same brief and designed at the same time:
+
+| A | B |
+|---|---|
+| ![Version A](assets/exemplo/a.jpg) | ![Version B](assets/exemplo/b.jpg) |
+| **C** | **D** |
+| ![Version C](assets/exemplo/c.jpg) | ![Version D](assets/exemplo/d.jpg) |
+
+**[Try it on the project page →](https://luisfonseca.com.br/design-arena)** (in Portuguese). You
+see the four full pages on desktop and mobile, pick your favorite blind, then reveal which skill
+made each one.
+
 ## What happens when you run `/design-arena`
 
 ```
