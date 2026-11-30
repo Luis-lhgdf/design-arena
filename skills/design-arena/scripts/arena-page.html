@@ -99,9 +99,10 @@ main{padding:0 var(--s5) 160px;max-width:1600px;margin:0 auto}
 .warn{padding:var(--s2) var(--s4);color:var(--bad);font-size:12px;border-top:1px solid var(--line)}
 .meta{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-top:1px solid var(--line)}
 .letter{font:400 30px/1 var(--serif);width:28px}
-.who{flex:1;min-width:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);color:var(--muted);white-space:nowrap}
+.who .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .revealed .who{color:var(--text)}
-.badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);padding:2px var(--s2);border-radius:4px}
+.badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);padding:2px var(--s2);border-radius:4px;flex-shrink:0}
 .time{color:var(--faint);font-variant-numeric:tabular-nums}
 .acts{display:flex;gap:6px}
 .btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line-2);border-radius:999px;padding:6px var(--s3);font-size:12px;cursor:pointer;text-decoration:none;color:var(--text);transition:border-color .2s,background .2s,color .2s;min-height:32px}
@@ -340,7 +341,7 @@ function updateCard(v) {
   c.log.textContent = last || (v.status === 'queued' ? T.waiting : '');
   c.warn.hidden = !v.problems.length;
   c.warn.textContent = v.problems.join(' · ');
-  c.who.innerHTML = S.revealed ? esc(v.name) + (v.winner ? ` <span class="badge">${T.winner}</span>` : '') : esc(T.status[v.status]);
+  c.who.innerHTML = `<span class="nm">${esc(S.revealed ? v.name : T.status[v.status])}</span>` + (S.revealed && v.winner ? `<span class="badge">${T.winner}</span>` : '');
   c.time.textContent = elapsed(v);
   c.open.hidden = !v.hasDraft;
   c.open.href = `${v.letter}/index.html`;
