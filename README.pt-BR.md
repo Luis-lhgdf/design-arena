@@ -4,14 +4,45 @@
 
 [English](README.md)
 
-O Design Arena é uma skill para agentes de IA que roda o mesmo pedido de design em várias das
-skills de design mais populares ao mesmo tempo, cada uma num subagente isolado, e mostra os
-resultados lado a lado sem dizer qual skill fez qual. Você escolhe o mais bonito e só então os
-nomes são revelados.
+![A arena ao vivo: uma versão pronta, as outras ainda desenhando](assets/arena-live.png)
 
-As skills de "variações" que já existem geram várias versões com um único método. O Design Arena
-coloca métodos diferentes para competir: cada skill foi escrita por pessoas diferentes, com uma
-ideia diferente de bom design, então os resultados mudam de verdade.
+O Design Arena é uma skill para agentes de IA (Claude Code, Cursor, Codex...) que coloca as skills
+de design mais conhecidas para **disputar o mesmo pedido**. Cada uma desenha a página no seu
+próprio subagente, ao mesmo tempo. Enquanto isso, uma **arena abre no navegador** e mostra cada
+versão assim que ela fica pronta. No fim, você vota na mais bonita **sem saber qual skill fez
+qual** e só então os nomes são revelados.
+
+Por que existe: as skills de "variações" geram várias versões com **um** método. Aqui competem
+**métodos diferentes**, escritos por pessoas diferentes, com ideias diferentes de bom design.
+Os resultados mudam de verdade, e o histórico de votos mostra qual escola combina com você.
+
+## O que acontece quando você roda `/design-arena`
+
+```
+ /design-arena  ──►  1. ABERTURA      logo, quem está na disputa, como funciona, seu histórico
+                     │                (se você não disse o que quer, ele pergunta)
+                     ▼
+                 2. ARENA ABRE      página local no navegador, um cartão por letra (A, B, C, D)
+                     │
+                     ▼
+                 3. BRIEF           o Claude escreve um brief com TODA a copy fixa
+                     │              (as mesmas palavras para todas: o voto é só sobre design)
+                     ▼
+                 4. DISPUTA         um subagente por skill, em paralelo, às cegas
+                     │              cada cartão mostra: carregando · tempo · o que está fazendo
+                     │              e vira a prévia da página assim que aquela skill termina
+                     ▼
+                 5. VOTO            na própria arena (botão "Escolher") ou respondendo no chat
+                     │
+                     ▼
+                 6. REVELAÇÃO       os nomes aparecem, a vencedora fica marcada, o voto é salvo
+                                    → opcional: polir a vencedora, remix, seguir com ela
+```
+
+Na arena dá para ver **lado a lado** ou **uma por vez** (setas ← →), em **desktop** ou
+**celular**, abrir cada versão em tela cheia e espiar o rascunho de quem ainda está desenhando.
+
+![Revelação depois do voto](assets/arena-reveal.png)
 
 ## Concorrentes
 
@@ -24,9 +55,9 @@ ideia diferente de bom design, então os resultados mudam de verdade.
 | `interface-design` | [Interface Design](https://github.com/Dammyjay93/interface-design) | MIT | opcional |
 | `baseline` | O modelo sem skill de design, como grupo de controle | n/a | opcional |
 
-As concorrentes **não vêm junto** neste repositório: no primeiro uso, a arena baixa cada uma do repositório
-original (só a pasta da skill), então você sempre usa a versão mais recente, com a licença dos
-autores. Para adicionar uma concorrente, inclua uma entrada em
+As concorrentes **não vêm junto** neste repositório: no primeiro uso, a arena baixa cada uma do
+repositório original (só a pasta da skill), então você sempre usa a versão mais recente, com a
+licença dos autores. Para adicionar uma concorrente, inclua uma entrada em
 [`skills/design-arena/contenders.json`](skills/design-arena/contenders.json).
 
 ## Instalação
@@ -40,30 +71,64 @@ pela CLI [`skills`](https://github.com/vercel-labs/skills). Use `-g` para instal
 projetos, e não só no atual.
 
 Precisa de `git` e Node 18+. O Playwright é opcional (prints e verificação de páginas quebradas).
-As skills concorrentes são baixadas sozinhas na primeira disputa; para baixar ou atualizar antes,
-rode `node <pasta da skill>/scripts/arena.mjs install` (`--all` inclui as opcionais).
 
 ## Como usar
 
-No Claude Code:
-
 ```
+/design-arena                                         abre a apresentação e pergunta o que desenhar
 /design-arena landing page para uma assinatura de cafés especiais
 /design-arena --quick página de preços para um app de notas fiscais B2B
 /design-arena --only taste,impeccable --baseline portfólio de um escritório de arquitetura
 ```
 
-1. O Claude escreve um briefing único com **todo o texto já definido**, para que todas as
-   concorrentes diagramem as mesmas palavras e a votação seja só sobre o design.
-2. As concorrentes rodam em paralelo, cada uma carregando apenas a própria skill.
-3. Você recebe o `gallery.html` com as versões A, B, C e D lado a lado, no desktop e no celular,
-   ou uma de cada vez.
-4. Você vota. Os nomes são revelados e o resultado fica registrado.
-5. Opcional: refinar a vencedora, misturar ("a tipografia da B com as cores da D") ou seguir
-   construindo com a skill vencedora.
+| Opção | O que faz |
+|---|---|
+| *(nenhuma)* | todas as concorrentes marcadas como padrão |
+| `--quick` | só 2, para gastar menos: suas duas favoritas no histórico |
+| `--only a,b` | exatamente essas |
+| `--add x` | as padrão mais `x` |
+| `--baseline` | inclui o modelo sem skill, para ver o que cada skill realmente acrescenta |
 
-`node <pasta da skill>/scripts/arena.mjs stats` mostra a taxa de vitória de cada
-skill nas suas disputas; o `--quick` usa esse histórico para escalar as suas duas favoritas.
+## Onde fica cada coisa
+
+São três lugares, cada um com um papel:
+
+```
+design-arena/  (este repositório = a skill)
+└── skills/design-arena/
+    ├── SKILL.md              o roteiro que o agente segue (abertura → arena → brief → disputa → voto)
+    ├── contenders.json       quem disputa (adicione ou desligue concorrentes aqui)
+    ├── templates/brief.md    o formato do brief que todas recebem
+    └── scripts/
+        ├── arena.mjs         a ferramenta: hello · init · serve · event · wait · shoot · gallery · pick · stats · install
+        └── arena-page.html   a página da arena (ao vivo e galeria salva usam a mesma)
+
+~/.design-arena/  (na sua máquina, criada no primeiro uso)
+├── contenders/<id>/          as skills concorrentes baixadas dos repositórios originais
+└── history.jsonl             todos os seus votos (alimenta o stats e o --quick)
+
+<seu projeto>/design-arena-runs/<data>-<nome>/  (uma pasta por disputa)
+├── brief.md                  o brief que todas receberam
+├── A/ B/ C/ D/               uma página por concorrente (index.html)
+├── gallery.html              cópia offline da arena, com os nomes revelados
+└── .arena/                   sorteio das letras, eventos de progresso, prints, servidor
+```
+
+## Comandos da ferramenta
+
+O agente roda tudo sozinho; você só precisa disto se quiser mexer à mão.
+
+| Comando | Para quê |
+|---|---|
+| `arena.mjs hello --lang pt` | a tela de abertura |
+| `arena.mjs init <pasta>` | sorteia as letras e baixa as concorrentes que faltam |
+| `arena.mjs serve <pasta>` | abre a arena ao vivo (só em 127.0.0.1, com chave aleatória) |
+| `arena.mjs event <pasta> <letra> start\|progress\|done\|failed "texto"` | atualiza um cartão da arena |
+| `arena.mjs wait <pasta>` | espera o voto feito na arena |
+| `arena.mjs pick <pasta> <letra\|none> "nota"` | registra o voto pelo terminal |
+| `arena.mjs gallery <pasta>` | gera o `gallery.html` offline |
+| `arena.mjs stats` | taxa de vitória de cada skill |
+| `arena.mjs install [--all]` | baixa ou atualiza as concorrentes antes da hora |
 
 ## Custo
 

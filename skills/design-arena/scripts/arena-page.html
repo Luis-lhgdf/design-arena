@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Arena</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill=%27%23050504%27/%3E%3Crect x='4' y='4' width='8' height='8' fill='%234F86B8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050504;--surface:#0B0908;--raised:#141110;--line:#1F1A17;--line-2:#2A2420;
+  --text:#EEE1CF;--text-2:#C8BFB2;--muted:#8C847A;--faint:#5A534C;
+  /* azul-céu do Carcará */
+  --accent:#4F86B8;--accent-t:#8DB8DF;--accent-f:#0F1C27;--accent-ink:#050504;--bad:#FF6B5E;
+  --serif:"Instrument Serif",ui-serif,Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r:12px;--ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.6 var(--mono);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--s5);padding:var(--s3) var(--s5);background:rgba(5,5,4,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:var(--s2);font-weight:600;font-size:12px;letter-spacing:.18em;white-space:nowrap}
+.mark i{width:10px;height:10px;background:var(--accent);display:inline-block}
+.steps{display:flex;gap:var(--s1);list-style:none;margin:0 auto;padding:0}
+.steps li{display:flex;align-items:center;gap:var(--s2);padding:6px var(--s3);border-radius:999px;color:var(--faint);font-size:12px;white-space:nowrap;transition:color .3s,background .3s}
+.steps li b{font-weight:500;font-variant-numeric:tabular-nums}
+.steps li.done{color:var(--muted)}
+.steps li.done b::before{content:"✓ "}
+.steps li.on{color:var(--accent-t);background:var(--accent-f);box-shadow:inset 0 0 0 1px rgba(79,134,184,.5)}
+.controls{display:flex;gap:var(--s2)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:2px}
+.seg button{background:none;border:0;color:var(--muted);padding:5px var(--s3);border-radius:999px;cursor:pointer;font-size:12px;transition:color .2s,background .2s}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--text)}
+
+/* ---------- intro ---------- */
+.intro{padding:var(--s7) var(--s5) var(--s6);display:grid;gap:var(--s4);max-width:1600px;margin:0 auto}
+.eyebrow{margin:0;color:var(--muted);font-size:11px;letter-spacing:.16em;text-transform:uppercase;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--accent-t)}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+.live.off{color:var(--bad)}.live.off::before{background:var(--bad);animation:none}
+h1{margin:0;font:400 clamp(40px,6vw,84px)/1.02 var(--serif);letter-spacing:-.015em;max-width:18ch;text-wrap:balance}
+h1 em{color:var(--muted)}
+.status{display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap;margin-top:var(--s2)}
+.count{display:flex;align-items:baseline;gap:var(--s2)}
+.count b{font:400 44px/1 var(--serif);font-variant-numeric:tabular-nums}
+.count span{color:var(--muted)}
+.bar{display:flex;gap:3px;flex:1;min-width:160px;max-width:420px}
+.bar i{flex:1;height:6px;border-radius:2px;background:var(--line-2);position:relative;overflow:hidden;transition:background .4s}
+.bar i.working::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:sweep 1.4s var(--ease) infinite}
+.bar i.done{background:var(--accent)}
+.bar i.failed{background:var(--bad)}
+.clock{color:var(--muted);font-variant-numeric:tabular-nums}
+.roster{margin:0;color:var(--muted);max-width:90ch}
+.roster b{color:var(--text);font-weight:500}
+
+/* ---------- grid of variants ---------- */
+main{padding:0 var(--s5) 160px;max-width:1600px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:var(--s5)}
+.grid.mobile{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.winner{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 24px 80px -24px rgba(79,134,184,.35)}
+.card.just{animation:land 1.2s var(--ease)}
+.frame{position:relative;overflow:hidden;background:var(--raised);min-height:120px}
+.frame iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff;opacity:0;transition:opacity .6s var(--ease)}
+.frame iframe.in{opacity:1}
+.pending{position:absolute;inset:0;display:grid;place-items:center}
+.sk{position:absolute;inset:0;padding:6% 7%;display:flex;flex-direction:column;gap:5%;opacity:.9}
+.sk i{display:block;background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.sk .n{height:4%;width:100%;background:none;border-bottom:1px solid var(--line);border-radius:0}
+.sk .h{height:9%;width:72%}.sk .h.s{width:48%;margin-top:-2%}
+.sk .p{height:3%;width:40%}
+.sk .b{height:6%;width:18%;border-radius:999px}
+.sk .c{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+.sk .c i{height:100%}
+.card[data-status=working] .sk i:not(.n)::after,.stage[data-status=working] .sk i:not(.n)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:sweep 1.8s ease-in-out infinite}
+.card[data-status=queued] .sk{opacity:.45}
+.scan{position:absolute;left:0;right:0;height:1px;background:var(--accent);box-shadow:0 0 18px 2px rgba(79,134,184,.45);opacity:.7;animation:scan 3.2s ease-in-out infinite}
+.card:not([data-status=working]) .scan,.stage:not([data-status=working]) .scan{display:none}
+.chip{position:relative;display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4);border-radius:999px;background:rgba(0,0,0,.78);border:1px solid var(--line-2);font-size:12px;white-space:nowrap;backdrop-filter:blur(6px)}
+.chip .t{font-variant-numeric:tabular-nums}
+.spin{width:10px;height:10px;border:2px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+.card[data-status=failed] .chip,.stage[data-status=failed] .chip{color:var(--bad);border-color:rgba(255,107,94,.35)}
+.log{margin:0;padding:var(--s2) var(--s4);border-top:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:35px}
+.log::before{content:"› ";color:var(--accent-t)}
+.log:empty::before{content:""}
+.warn{padding:var(--s2) var(--s4);color:var(--bad);font-size:12px;border-top:1px solid var(--line)}
+.meta{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-top:1px solid var(--line)}
+.letter{font:400 30px/1 var(--serif);width:28px}
+.who{flex:1;min-width:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.revealed .who{color:var(--text)}
+.badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);padding:2px var(--s2);border-radius:4px}
+.time{color:var(--faint);font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line-2);border-radius:999px;padding:6px var(--s3);font-size:12px;cursor:pointer;text-decoration:none;color:var(--text);transition:border-color .2s,background .2s,color .2s;min-height:32px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* ---------- one at a time ---------- */
+.focus{display:grid;gap:var(--s4)}
+.tabs{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.tab{font:400 22px/1 var(--serif);width:48px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:none;cursor:pointer;color:var(--muted);position:relative}
+.tab[aria-pressed=true]{background:var(--text);color:#000;border-color:var(--text)}
+.tab .dot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.tab .dot.done{background:var(--accent)}.tab .dot.failed{background:var(--bad)}.tab .dot.working{background:var(--accent);animation:pulse 1.4s infinite}
+.hint{color:var(--faint);font-size:12px;margin-left:var(--s2)}
+.stage{position:relative;margin:0 auto;width:100%;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--raised);height:calc(100vh - 230px);min-height:420px}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .5s}
+.stage iframe.in{opacity:1}
+
+/* ---------- brief ---------- */
+.brief{margin-top:var(--s7);border-top:1px solid var(--line);padding-top:var(--s5);max-width:920px}
+.brief summary{cursor:pointer;color:var(--muted);list-style:none;display:flex;gap:var(--s2);align-items:center}
+.brief summary::before{content:"+";color:var(--accent-t);width:12px}
+.brief[open] summary::before{content:"–"}
+.brief pre{white-space:pre-wrap;font:12px/1.7 var(--mono);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);margin:var(--s4) 0 0}
+
+/* ---------- vote dock ---------- */
+.dock{position:fixed;left:50%;bottom:var(--s4);z-index:30;width:min(calc(100% - 32px),1040px);background:rgba(20,17,16,.95);backdrop-filter:blur(16px);border:1px solid var(--line-2);border-radius:16px;padding:var(--s3) var(--s4);display:grid;gap:var(--s2);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transition:transform .5s var(--ease),visibility 0s .5s;visibility:hidden}
+.dock{transform:translate(-50%,calc(100% + 64px))}
+.dock.on{transform:translate(-50%,0);visibility:visible;transition:transform .5s var(--ease)}
+.dock-head{display:flex;align-items:baseline;gap:var(--s3);padding-right:36px}
+.dock h2{margin:0;font:400 22px/1.15 var(--serif)}
+.dock h2 em{color:var(--accent-t);font-style:normal}
+.dock p{margin:0;color:var(--muted);font-size:12px}
+.dock-row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.dock .tab{width:40px;height:36px;font-size:19px}
+.dock .tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dock .x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px}
+.dock .x:hover{color:var(--text);background:var(--raised)}
+.pill{position:fixed;right:var(--s4);bottom:var(--s4);z-index:30}
+.dock input{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line-2);border-radius:999px;padding:9px var(--s4);font-size:13px}
+.dock input::placeholder{color:var(--faint)}
+
+.toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-8px);background:var(--accent);color:var(--accent-ink);padding:var(--s2) var(--s4);border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
+@keyframes land{0%{transform:scale(.985);box-shadow:0 0 0 1px var(--accent)}60%{box-shadow:0 0 0 1px var(--accent),0 0 60px -10px rgba(79,134,184,.5)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media (max-width:900px){.steps li span{display:none}.top{gap:var(--s3)}}
+@media (max-width:640px){
+  .top{position:static;flex-wrap:wrap;padding:var(--s3) var(--s4)}
+  .steps{order:3;width:100%;justify-content:space-between;margin:0}
+  .controls{width:100%}
+  .seg{flex:1}.seg button{flex:1;white-space:nowrap;padding:5px var(--s2)}
+  .intro{padding:var(--s6) var(--s4) var(--s5)}
+  main{padding:0 var(--s4) 240px}
+  .dock{padding:var(--s3)}
+  .dock-head{flex-direction:column;gap:2px}.dock-head p{display:none}
+  .time,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark"><i></i>DESIGN ARENA</div>
+  <ol class="steps" id="steps"></ol>
+  <div class="controls">
+    <div class="seg" id="view" role="group"></div>
+    <div class="seg" id="device" role="group"></div>
+  </div>
+</header>
+
+<section class="intro">
+  <p class="eyebrow"><span id="live" class="live"></span><span id="runName"></span></p>
+  <h1 id="title"></h1>
+  <div class="status">
+    <div class="count"><b id="count">0/0</b><span id="countLabel"></span></div>
+    <div class="bar" id="bar"></div>
+    <span class="clock" id="clock">00:00</span>
+  </div>
+  <p class="roster" id="roster"></p>
+</section>
+
+<main>
+  <section class="grid" id="grid"></section>
+  <section class="focus" id="focus" hidden>
+    <div class="tabs" id="tabs"></div>
+    <div class="stage" id="stage"></div>
+  </section>
+  <details class="brief" id="briefBox"><summary id="briefSum"></summary><pre id="briefText"></pre></details>
+</main>
+
+<aside class="dock" id="dock" aria-live="polite"></aside>
+<button class="btn primary pill" id="pill" hidden></button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const BOOT = __ARENA_BOOT__;
+const LIVE = BOOT.mode === 'live';
+const PT = (navigator.language || 'en').toLowerCase().startsWith('pt');
+const T = PT ? {
+  steps: ['Brief', 'Desenhando', 'Voto', 'Revelação'],
+  grid: 'Lado a lado', focus: 'Uma por vez', desktop: 'Desktop', mobile: 'Celular',
+  live: 'ao vivo', offline: 'arena encerrada · abra o gallery.html', frozen: 'galeria salva',
+  writing: 'Escrevendo o brief…', ready: () => 'concluídas',
+  close: 'Minimizar', vote: 'Votar', result: 'Resultado',
+  roster: 'Na disputa', rosterTail: 'As letras foram sorteadas: os nomes só aparecem depois do voto.',
+  rosterDone: 'Nomes revelados.',
+  queued: 'na fila', drawing: 'desenhando', failed: 'não terminou', draft: (s) => `rascunho há ${s}`,
+  waiting: 'aguardando a largada', status: { queued: 'na fila', working: 'desenhando…', done: 'pronta', failed: 'falhou' },
+  open: 'Abrir ↗', peek: 'Espiar ↗', pick: 'Escolher', winner: 'Vencedora',
+  brief: 'Brief que todas receberam (mesma copy para todas)', noBrief: 'O brief aparece aqui assim que for escrito.',
+  voteTitle: 'Hora de votar. <em>Qual é a mais bonita?</em>', voteSub: 'Escolha uma letra. Os nomes só aparecem depois.',
+  none: 'Nenhuma', note: 'Por quê? (opcional: o que gostou, o que mudaria)', confirm: (l) => l ? `Votar na ${l}` : 'Escolha uma letra',
+  confirmNone: 'Confirmar: nenhuma', sending: 'Enviando…',
+  staticVote: 'Diga a letra escolhida ao Claude no terminal.', copied: (m) => `Copiado: "${m}"`,
+  wonTitle: (l, n) => `Vencedora: <em>${l}</em> · ${n}`, noWinner: 'Nenhuma convenceu desta vez.',
+  wonSub: 'Voto registrado. Volte ao Claude para polir a vencedora, fazer um remix ou seguir com ela.',
+  voteFail: 'Não deu para registrar o voto. Tente de novo ou diga a letra ao Claude.',
+  hint: '← → para trocar', variant: 'Versão',
+} : {
+  steps: ['Brief', 'Designing', 'Vote', 'Reveal'],
+  grid: 'Side by side', focus: 'One at a time', desktop: 'Desktop', mobile: 'Mobile',
+  live: 'live', offline: 'arena closed · open gallery.html', frozen: 'saved gallery',
+  writing: 'Writing the brief…', ready: () => 'finished',
+  close: 'Minimize', vote: 'Vote', result: 'Result',
+  roster: 'In the arena', rosterTail: 'Letters were drawn at random: names appear only after the vote.',
+  rosterDone: 'Names revealed.',
+  queued: 'queued', drawing: 'designing', failed: 'did not finish', draft: (s) => `draft ${s} ago`,
+  waiting: 'waiting for the start', status: { queued: 'queued', working: 'designing…', done: 'ready', failed: 'failed' },
+  open: 'Open ↗', peek: 'Peek ↗', pick: 'Pick', winner: 'Winner',
+  brief: 'Brief every contender got (same copy for all)', noBrief: 'The brief shows up here as soon as it is written.',
+  voteTitle: 'Time to vote. <em>Which one is the most beautiful?</em>', voteSub: 'Pick a letter. Names appear after.',
+  none: 'None', note: 'Why? (optional: what you liked, what you would change)', confirm: (l) => l ? `Vote for ${l}` : 'Pick a letter',
+  confirmNone: 'Confirm: none', sending: 'Sending…',
+  staticVote: 'Tell Claude your letter in the terminal.', copied: (m) => `Copied: "${m}"`,
+  wonTitle: (l, n) => `Winner: <em>${l}</em> · ${n}`, noWinner: 'None of them won this time.',
+  wonSub: 'Vote saved. Go back to Claude to polish the winner, remix, or keep building with it.',
+  voteFail: 'Could not save the vote. Try again, or tell Claude your letter.',
+  hint: '← → to switch', variant: 'Variant',
+};
+document.documentElement.lang = PT ? 'pt-BR' : 'en';
+
+let S = BOOT.state, skew = S.now - Date.now(), online = true;
+let view = 'grid', device = 'desktop', current = null, selected = null, sending = false;
+const DEV = { desktop: [1440, 900], mobile: [390, 844] };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => Date.now() + skew;
+const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const ago = (t) => { const s = Math.max(0, Math.round((now() - t) / 1000)); return s < 60 ? s + 's' : Math.round(s / 60) + 'min'; };
+const srcOf = (v) => LIVE ? `${v.letter}/index.html?t=${v.finishedAt || 0}` : `${v.letter}/index.html`;
+const ready = (v) => v.status === 'done' && v.hasDraft;
+const finished = (v) => v.status === 'done' || v.status === 'failed';
+const SKELETON = '<div class="sk"><i class="n"></i><i class="h"></i><i class="h s"></i><i class="p"></i><i class="b"></i><div class="c"><i></i><i></i><i></i></div></div><div class="scan"></div>';
+
+// ---- static controls
+$('steps').innerHTML = T.steps.map((s, i) => `<li data-i="${i}"><b>0${i + 1}</b><span>${s}</span></li>`).join('');
+$('view').innerHTML = `<button data-v="grid" aria-pressed="true">${T.grid}</button><button data-v="focus" aria-pressed="false">${T.focus}</button>`;
+$('device').innerHTML = `<button data-d="desktop" aria-pressed="true">${T.desktop}</button><button data-d="mobile" aria-pressed="false">${T.mobile}</button>`;
+$('stage').innerHTML = `<div class="pending">${SKELETON}<div class="chip"><span class="spin"></span><span class="t"></span></div></div>`;
+$('briefSum').textContent = T.brief;
+
+// ---- cards (built once per letter, updated in place so previews never reload on a poll)
+const cards = new Map();
+function buildCard(v) {
+  const root = document.createElement('article');
+  root.className = 'card';
+  root.innerHTML = `<div class="frame"><div class="pending">${SKELETON}<div class="chip"><span class="spin"></span><span class="t"></span></div></div></div>
+    <p class="log"></p><div class="warn" hidden></div>
+    <div class="meta"><span class="letter">${v.letter}</span><span class="who"></span><span class="time"></span>
+    <span class="acts"><a class="btn open" target="_blank" rel="noopener"></a><button class="btn pick" type="button" data-pick="${v.letter}">${T.pick}</button></span></div>`;
+  $('grid').appendChild(root);
+  const q = (s) => root.querySelector(s);
+  const c = { root, frame: q('.frame'), pending: q('.pending'), spin: q('.spin'), chip: q('.chip .t'), log: q('.log'), warn: q('.warn'), who: q('.who'), time: q('.time'), open: q('.open'), pick: q('.pick'), src: null, prev: v.status };
+  cards.set(v.letter, c);
+  return c;
+}
+
+function chipText(v) {
+  if (v.status === 'queued') return T.queued;
+  if (v.status === 'failed') return T.failed;
+  const t = v.startedAt ? mmss(now() - v.startedAt) : '';
+  return `${T.drawing} · ${t}` + (v.hasDraft && v.draftUpdatedAt ? ` · ${T.draft(ago(v.draftUpdatedAt))}` : '');
+}
+
+function elapsed(v) { return v.startedAt ? mmss((v.finishedAt || now()) - v.startedAt) : '—'; }
+
+function fitCard(c) {
+  const [w, h] = DEV[device];
+  const s = c.frame.clientWidth / w;
+  c.frame.style.height = Math.round(h * s) + 'px';
+  const f = c.frame.querySelector('iframe');
+  if (f) { f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = `scale(${s})`; }
+}
+const fitAll = () => cards.forEach(fitCard);
+
+function canVote() { return !S.revealed && S.phase === 'vote' && !sending; }
+
+function updateCard(v) {
+  const c = cards.get(v.letter) || buildCard(v);
+  const r = c.root;
+  r.dataset.status = v.status;
+  r.classList.toggle('winner', !!v.winner);
+  r.classList.toggle('selected', selected === v.letter && !S.revealed);
+  r.classList.toggle('revealed', S.revealed);
+  if (c.prev !== v.status && v.status === 'done') { r.classList.remove('just'); void r.offsetWidth; r.classList.add('just'); }
+  c.prev = v.status;
+
+  const want = ready(v) ? srcOf(v) : null;
+  if (want !== c.src) {
+    const old = c.frame.querySelector('iframe');
+    if (old) old.remove();
+    if (want) {
+      const f = document.createElement('iframe');
+      f.title = `${T.variant} ${v.letter}`;
+      f.loading = 'lazy';
+      f.addEventListener('load', () => f.classList.add('in'));
+      f.src = want;
+      c.frame.appendChild(f);
+    }
+    c.src = want;
+    fitCard(c);
+  }
+  c.pending.hidden = !!want;
+  c.spin.hidden = v.status !== 'working';
+  c.chip.textContent = chipText(v);
+  const last = v.log && v.log.length ? v.log[v.log.length - 1].msg : '';
+  c.log.textContent = last || (v.status === 'queued' ? T.waiting : '');
+  c.warn.hidden = !v.problems.length;
+  c.warn.textContent = v.problems.join(' · ');
+  c.who.innerHTML = S.revealed ? esc(v.name) + (v.winner ? ` <span class="badge">${T.winner}</span>` : '') : esc(T.status[v.status]);
+  c.time.textContent = elapsed(v);
+  c.open.hidden = !v.hasDraft;
+  c.open.href = `${v.letter}/index.html`;
+  c.open.textContent = v.status === 'done' ? T.open : T.peek;
+  c.pick.hidden = S.revealed;
+  c.pick.disabled = LIVE ? !canVote() || !ready(v) : !(S.phase === 'vote' && ready(v));
+  c.pick.setAttribute('aria-pressed', String(selected === v.letter));
+}
+
+function renderFocus() {
+  const tabs = $('tabs');
+  if (!current) current = S.variants[0].letter;
+  const html = S.variants.map((v) => `<button class="tab" data-l="${v.letter}" aria-pressed="${v.letter === current}">${v.letter}<span class="dot ${v.status}"></span></button>`).join('') + `<span class="hint">${T.hint}</span>`;
+  if (html !== renderFocus.html) { tabs.innerHTML = html; renderFocus.html = html; }
+  const v = S.variants.find((x) => x.letter === current);
+  const st = $('stage');
+  st.dataset.status = v.status;
+  st.style.maxWidth = device === 'mobile' ? '390px' : '100%';
+  let f = st.querySelector('iframe');
+  const want = ready(v) ? srcOf(v) : null;
+  if (!want && f) { f.remove(); f = null; }
+  if (want && (!f || f.dataset.src !== want)) {
+    if (f) f.remove();
+    f = document.createElement('iframe');
+    f.title = `${T.variant} ${v.letter}`;
+    f.dataset.src = want;
+    f.addEventListener('load', () => f.classList.add('in'));
+    f.src = want;
+    st.appendChild(f);
+  }
+  st.querySelector('.pending').hidden = !!want;
+  st.querySelector('.spin').hidden = v.status !== 'working';
+  st.querySelector('.chip .t').textContent = chipText(v);
+}
+
+let dockKey = '', dockClosed = false;
+function renderDock() {
+  const d = $('dock');
+  const key = [S.phase, S.revealed, S.winner, selected, sending, LIVE].join('|');
+  const show = S.phase === 'vote' || S.revealed;
+  d.classList.toggle('on', show && !dockClosed);
+  $('pill').hidden = !(show && dockClosed);
+  $('pill').textContent = S.revealed ? T.result : T.vote;
+  if (key === dockKey) return;
+  dockKey = key;
+  if (!show) { d.innerHTML = ''; return; }
+  const close = `<button class="x" id="dockClose" aria-label="${T.close}">×</button>`;
+  if (S.revealed) {
+    const w = S.variants.find((v) => v.winner);
+    d.innerHTML = close + `<div class="dock-head"><h2>${w ? T.wonTitle(w.letter, esc(w.name)) : T.noWinner}</h2></div><p>${T.wonSub}</p>` + (S.note ? `<p>“${esc(S.note)}”</p>` : '');
+    return;
+  }
+  const letters = S.variants.filter(ready).map((v) => `<button class="tab" data-pick="${v.letter}" aria-pressed="${selected === v.letter}">${v.letter}</button>`).join('');
+  if (!LIVE) {
+    d.innerHTML = close + `<div class="dock-head"><h2>${T.voteTitle}</h2></div><p>${T.staticVote}</p><div class="dock-row">${letters}</div>`;
+    return;
+  }
+  const noteVal = (document.getElementById('note') || {}).value || '';
+  const label = sending ? T.sending : selected === 'none' ? T.confirmNone : T.confirm(selected);
+  d.innerHTML = close + `<div class="dock-head"><h2>${T.voteTitle}</h2><p>${T.voteSub}</p></div>
+    <div class="dock-row">${letters}<button class="btn" data-pick="none" aria-pressed="${selected === 'none'}">${T.none}</button>
+    <input id="note" maxlength="600" placeholder="${esc(T.note)}"><button class="btn primary" id="confirm" ${selected && !sending ? '' : 'disabled'}>${label}</button></div>`;
+  $('note').value = noteVal;
+}
+
+function render() {
+  const total = S.variants.length;
+  const fin = S.variants.filter(finished).length;
+  const idx = ['brief', 'drawing', 'vote', 'revealed'].indexOf(S.phase);
+  document.querySelectorAll('#steps li').forEach((li, i) => { li.classList.toggle('on', i === idx); li.classList.toggle('done', i < idx); });
+  document.title = (S.title ? S.title + ' · ' : '') + 'Design Arena';
+  const live = $('live');
+  live.className = 'live' + (LIVE && !online ? ' off' : '');
+  live.textContent = LIVE ? (online ? T.live : T.offline) : T.frozen;
+  $('runName').textContent = S.runName;
+  $('title').innerHTML = S.title ? esc(S.title) : `<em>${T.writing}</em>`;
+  $('count').textContent = `${fin}/${total}`;
+  $('countLabel').textContent = T.ready(fin, total);
+  const bar = S.variants.map((v) => `<i class="${v.status}" title="${v.letter}"></i>`).join('');
+  if (bar !== render.bar) { $('bar').innerHTML = bar; render.bar = bar; } // untouched bars keep their animation
+  const end = fin === total ? Math.max(...S.variants.map((v) => v.finishedAt || 0)) : 0;
+  $('clock').textContent = mmss((end || now()) - S.created);
+  $('roster').innerHTML = `${T.roster}: ` + S.roster.map((n) => `<b>${esc(n)}</b>`).join(' · ') + `. ${S.revealed ? T.rosterDone : T.rosterTail}`;
+  const bt = $('briefText');
+  const txt = S.brief || T.noBrief;
+  if (bt.textContent !== txt) bt.textContent = txt;
+
+  $('grid').className = 'grid' + (device === 'mobile' ? ' mobile' : '');
+  S.variants.forEach(updateCard);
+  if (view === 'focus') renderFocus();
+  renderDock();
+}
+
+// ---- events
+$('view').onclick = (e) => {
+  const v = e.target.dataset.v; if (!v) return;
+  view = v;
+  document.querySelectorAll('#view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  $('grid').hidden = v !== 'grid';
+  $('focus').hidden = v !== 'focus';
+  render(); fitAll();
+};
+$('device').onclick = (e) => {
+  const d = e.target.dataset.d; if (!d) return;
+  device = d;
+  document.querySelectorAll('#device button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.d === d)));
+  render(); requestAnimationFrame(fitAll);
+};
+$('tabs').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) { current = b.dataset.l; renderFocus(); } };
+addEventListener('keydown', (e) => {
+  if (view !== 'focus' || e.target.tagName === 'INPUT') return;
+  const i = S.variants.findIndex((v) => v.letter === current);
+  if (e.key === 'ArrowRight') current = S.variants[(i + 1) % S.variants.length].letter;
+  else if (e.key === 'ArrowLeft') current = S.variants[(i - 1 + S.variants.length) % S.variants.length].letter;
+  else return;
+  renderFocus();
+});
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+document.addEventListener('click', async (e) => {
+  const p = e.target.closest('[data-pick]');
+  if (p && !p.disabled) {
+    const l = p.dataset.pick;
+    if (!LIVE) {
+      const msg = `pick ${l}`;
+      (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).catch(() => {});
+      return toast(T.copied(msg));
+    }
+    if (!canVote()) return;
+    selected = selected === l ? null : l;
+    render();
+    return;
+  }
+  if (e.target.id === 'dockClose' || e.target.id === 'pill') { dockClosed = e.target.id === 'dockClose'; render(); return; }
+  if (e.target.id === 'confirm' && selected && !sending) {
+    sending = true; render();
+    try {
+      const r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ letter: selected, note: ($('note') || {}).value || '' }) });
+      if (!r.ok) throw new Error();
+      S = await r.json(); skew = S.now - Date.now();
+    } catch { toast(T.voteFail); }
+    sending = false; render();
+  }
+});
+
+new ResizeObserver(() => fitAll()).observe($('grid'));
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    S = await r.json(); skew = S.now - Date.now(); online = true;
+  } catch { online = false; }
+  render();
+  setTimeout(poll, S.revealed ? 5000 : 1500);
+}
+
+render();
+requestAnimationFrame(fitAll);
+setInterval(render, 1000);
+if (LIVE) setTimeout(poll, 1500);
+</script>
+</body>
+</html>
