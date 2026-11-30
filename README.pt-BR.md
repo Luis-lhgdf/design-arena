@@ -51,7 +51,7 @@ revela qual skill fez cada uma.
                      │
                      ▼
                  6. REVELAÇÃO       os nomes aparecem, a vencedora fica marcada, o voto é salvo
-                                    → opcional: polir a vencedora, remix, seguir com ela
+                                    → depois, diga ao seu agente o que finalizar na escolhida
 ```
 
 Na arena dá para ver **lado a lado** ou **uma por vez** (setas ← →), em **desktop** ou

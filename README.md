@@ -51,7 +51,7 @@ made each one.
                      │
                      ▼
                  6. REVEAL          names appear, the winner is marked, the vote is saved
-                                    → optional: polish the winner, remix, keep building with it
+                                    → then tell your agent what to finish on the chosen version
 ```
 
 The arena shows the versions **side by side** or **one at a time** (← → keys), on **desktop** or
