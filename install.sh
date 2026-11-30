@@ -6,10 +6,10 @@
 #   bash install.sh --all       # also download the benched contenders
 #
 # One-liner:
-#   curl -fsSL https://raw.githubusercontent.com/luis-lhdf/design-arena/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Luis-lhgdf/design-arena/main/install.sh | bash
 set -euo pipefail
 
-REPO="https://github.com/luis-lhdf/design-arena"
+REPO="https://github.com/Luis-lhgdf/design-arena"
 TARGET="$HOME/.claude/skills"
 EXTRA=()
 for a in "$@"; do

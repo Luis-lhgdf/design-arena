@@ -32,7 +32,7 @@ autores. Para adicionar uma concorrente, inclua uma entrada em
 ## Instalação
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/luis-lhdf/design-arena/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Luis-lhgdf/design-arena/main/install.sh | bash
 ```
 
 Ou clone o repositório e rode `bash install.sh` (`--project` instala em `./.claude/skills` em vez

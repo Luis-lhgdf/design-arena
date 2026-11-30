@@ -32,7 +32,7 @@ To add a contender, append it to
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/luis-lhdf/design-arena/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Luis-lhgdf/design-arena/main/install.sh | bash
 ```
 
 Or clone and run `bash install.sh` (`--project` installs into `./.claude/skills` instead of
