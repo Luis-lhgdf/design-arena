@@ -1,0 +1,58 @@
+{
+  "$comment": "Design skills that compete in the arena. Add a contender by appending an entry; set enabled:false to bench one. skillPath is the folder holding SKILL.md inside the repo.",
+  "contenders": [
+    {
+      "id": "frontend-design",
+      "name": "Frontend Design (Anthropic)",
+      "repo": "https://github.com/anthropics/skills",
+      "skillPath": "skills/frontend-design",
+      "license": "Apache-2.0",
+      "school": "Editorial, bold aesthetic direction, distinctive typography",
+      "enabled": true
+    },
+    {
+      "id": "taste",
+      "name": "Taste Skill",
+      "repo": "https://github.com/Leonxlnx/taste-skill",
+      "skillPath": "skills/taste-skill",
+      "license": "MIT",
+      "school": "Company-site realism (figma.com / x.ai bar), real imagery, one section per screen",
+      "cost": "high",
+      "enabled": true
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "skillPath": "plugin/skills/impeccable",
+      "license": "Apache-2.0",
+      "school": "Design-director craft, mode-aware (persuade/operate/read/experience), strict quality floor",
+      "enabled": true
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "name": "UI/UX Pro Max",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "skillPath": ".claude/skills/ui-ux-pro-max",
+      "license": "MIT",
+      "school": "Data-driven design system: styles, palettes and font pairings picked from a searchable catalog",
+      "enabled": true
+    },
+    {
+      "id": "interface-design",
+      "name": "Interface Design",
+      "repo": "https://github.com/Dammyjay93/interface-design",
+      "skillPath": ".claude/skills/interface-design",
+      "license": "MIT",
+      "school": "Product/app interfaces with a coherent, remembered design system",
+      "enabled": false
+    },
+    {
+      "id": "baseline",
+      "name": "Baseline (no skill)",
+      "builtin": true,
+      "school": "The model on its own. Useful as a control to see what each skill really adds",
+      "enabled": false
+    }
+  ]
+}
