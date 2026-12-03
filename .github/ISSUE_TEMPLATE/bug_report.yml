@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in the arena does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Paste the exact error text.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command or prompt
+      placeholder: /design-arena --quick pricing page for ...
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Cursor, Codex, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `node --version`, `git --version` and `node <skill folder>/scripts/arena.mjs version`
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: A screenshot of the arena page or the terminal output helps a lot.

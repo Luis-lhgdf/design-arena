@@ -2,3 +2,6 @@ design-arena-runs/
 node_modules/
 .DS_Store
 .playwright-mcp/
+
+# Stray screenshots from a mis-resolved Windows path (C:/... written as C/...)
+/C/

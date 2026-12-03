@@ -1,0 +1,27 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching VERSION in arena.mjs and a section in CHANGELOG.md)
+# and this publishes the GitHub Release with that changelog section as notes.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check (version must match the tag)
+        run: node .github/scripts/check.mjs
+      - name: Extract release notes from CHANGELOG.md
+        run: node .github/scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

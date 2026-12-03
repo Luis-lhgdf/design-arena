@@ -1,5 +1,5 @@
 {
-  "$comment": "Design skills that compete in the arena. Add a contender by appending an entry; set enabled:false to bench one. skillPath is the folder holding SKILL.md inside the repo.",
+  "$comment": "Design skills that compete in the arena. Add a contender by appending an entry; set enabled:false to bench one. skillPath is the folder holding SKILL.md inside the repo. Optional ref (tag, branch or commit) pins a contender; without it, the repo's default branch is used. See CONTRIBUTING.md.",
   "contenders": [
     {
       "id": "frontend-design",

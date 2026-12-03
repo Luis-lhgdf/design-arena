@@ -11,6 +11,7 @@
 //   arena.mjs pick    <runDir> <letter|none> [note...]
 //   arena.mjs stats
 //   arena.mjs install [--all | id ...]   (init also installs missing contenders on its own)
+//   arena.mjs version
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -24,6 +25,7 @@ const SKILL_DIR = path.resolve(HERE, '..');
 const ARENA_HOME = process.env.DESIGN_ARENA_HOME || path.join(os.homedir(), '.design-arena');
 const HISTORY = path.join(ARENA_HOME, 'history.jsonl');
 const LETTERS = 'ABCDEFGH';
+const VERSION = '0.1.0'; // keep in step with CHANGELOG.md and the git tag
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -146,31 +148,45 @@ function hello() {
 // Downloads (or updates) contender skills from their own repositories. Only the skill folder is
 // checked out (sparse, blob-less clone), so each one stays small. Runs git directly (no shell), so
 // it behaves the same on Windows, macOS and Linux.
+// A contender with "ref" (tag, branch or commit) is pinned to it; without "ref" it follows the
+// default branch of its repository.
+const SAFE_REF = /^[A-Za-z0-9._/][A-Za-z0-9._/-]*$/;
 function install(ids) {
   const all = contenders().filter((c) => !c.builtin);
   const list = ids === 'all' ? all : ids.length ? all.filter((c) => ids.includes(c.id)) : all.filter((c) => c.enabled);
   const git = (args, opts = {}) => execFileSync('git', args, { stdio: ['ignore', 'ignore', 'inherit'], ...opts });
   try { execFileSync('git', ['--version'], { stdio: 'ignore' }); } catch { die('git is required: https://git-scm.com/downloads'); }
+  const checkout = (dir, ref) => {
+    git(['-C', dir, 'fetch', '-q', '--depth', '1', 'origin', ref || 'HEAD']);
+    git(['-C', dir, 'checkout', '-q', '--detach', 'FETCH_HEAD']);
+  };
 
   let failed = 0;
   for (const c of list) {
     const dir = path.join(ARENA_HOME, 'contenders', c.id);
+    if (!/^https:\/\//.test(c.repo || '')) { failed++; console.error(`  ✗ ${c.id}: repo must be an https:// URL in contenders.json`); continue; }
+    if (c.ref && !SAFE_REF.test(c.ref)) { failed++; console.error(`  ✗ ${c.id}: invalid ref "${c.ref}" in contenders.json`); continue; }
+    const pin = c.ref ? ` @ ${c.ref}` : '';
     try {
       if (isInstalled(c) && fs.existsSync(path.join(dir, '.git'))) {
-        console.error(`↻ updating ${c.id}`);
-        try { git(['-C', dir, 'pull', '-q', '--depth', '1']); } catch { console.error(`  (could not update ${c.id}, keeping the installed copy)`); }
+        console.error(`↻ updating ${c.id}${pin}`);
+        try { checkout(dir, c.ref); } catch { console.error(`  (could not update ${c.id}, keeping the installed copy)`); }
       } else {
-        console.error(`↓ installing ${c.id} from ${c.repo}`);
+        console.error(`↓ installing ${c.id} from ${c.repo}${pin}`);
         fs.rmSync(dir, { recursive: true, force: true });
         fs.mkdirSync(path.dirname(dir), { recursive: true });
-        git(['clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', c.repo, dir]);
+        git(['clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', '--no-checkout', '--', c.repo, dir]);
         git(['-C', dir, 'sparse-checkout', 'set', '--no-cone', `/${c.skillPath}/`, '/LICENSE*', '/README*']);
+        checkout(dir, c.ref);
       }
     } catch (e) {
       console.error(`  ✗ ${c.id}: ${e.message.split('\n')[0]}`);
     }
-    if (isInstalled(c)) console.error(`  ✓ ${c.id}`);
-    else { failed++; console.error(`  ✗ ${c.id}: SKILL.md not found at ${c.skillPath} (fix skillPath in contenders.json)`); }
+    if (isInstalled(c)) {
+      let rev = '';
+      try { rev = execFileSync('git', ['-C', dir, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
+      console.error(`  ✓ ${c.id}${rev ? ` (${rev})` : ''}`);
+    } else { failed++; console.error(`  ✗ ${c.id}: SKILL.md not found at ${c.skillPath} (fix skillPath or ref in contenders.json)`); }
   }
   return failed;
 }
@@ -533,5 +549,6 @@ switch (cmd) {
   case 'pick': pick(pos[0], pos[1], pos.slice(2).join(' ')); break;
   case 'stats': stats(); break;
   case 'install': process.exitCode = install(flags.all ? 'all' : pos) ? 1 : 0; break;
-  default: die('commands: hello | init | serve | event | wait | shoot | gallery | pick | stats | install');
+  case 'version': case '--version': case '-v': console.log(VERSION); break;
+  default: die('commands: hello | init | serve | event | wait | shoot | gallery | pick | stats | install | version');
 }

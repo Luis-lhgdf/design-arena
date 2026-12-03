@@ -2,6 +2,10 @@
 
 **One brief. Several design schools. One blind vote.**
 
+[![CI](https://github.com/Luis-lhgdf/design-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Luis-lhgdf/design-arena/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Luis-lhgdf/design-arena)](https://github.com/Luis-lhgdf/design-arena/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 [Português](README.pt-BR.md)
 
 ![The live arena: one version done, the others still designing](assets/arena-live.png)
@@ -73,7 +77,12 @@ The arena shows the versions **side by side** or **one at a time** (← → keys
 The contenders are **not bundled**: on first use the arena downloads each one from its own
 repository (skill folder only), so you always get the authors' latest version under their own
 license. To add a contender, append it to
-[`skills/design-arena/contenders.json`](skills/design-arena/contenders.json).
+[`skills/design-arena/contenders.json`](skills/design-arena/contenders.json) (see
+[CONTRIBUTING.md](CONTRIBUTING.md)).
+
+To pin a contender to a reviewed version instead of its latest, add `"ref": "<tag or commit>"`
+to its entry. `arena.mjs install` prints the commit it checked out. See [SECURITY.md](SECURITY.md)
+for what the arena trusts.
 
 ## Install
 
@@ -115,7 +124,7 @@ design-arena/  (this repository = the skill)
     ├── contenders.json       who competes (add or bench contenders here)
     ├── templates/brief.md    the brief format every contender gets
     └── scripts/
-        ├── arena.mjs         the tool: hello · init · serve · event · wait · shoot · gallery · pick · stats · install
+        ├── arena.mjs         the tool: hello · init · serve · event · wait · shoot · gallery · pick · stats · install · version
         └── arena-page.html   the arena page (the live page and the saved gallery share it)
 
 ~/.design-arena/  (on your machine, created on first use)
@@ -144,12 +153,18 @@ The agent runs all of these itself; you only need them to do things by hand.
 | `arena.mjs gallery <run>` | writes the offline `gallery.html` |
 | `arena.mjs stats` | each skill's win rate |
 | `arena.mjs install [--all]` | downloads or updates contenders ahead of time |
+| `arena.mjs version` | the installed Design Arena version |
 
 ## Cost
 
 Each contender does a full design job, so an arena costs roughly the sum of its contenders.
 Some skills are heavy (Taste Skill runs a browser-checked build). Use `--quick` or `--only` to
 keep it small. Output is static pages only, no app logic, so the tokens go to the design.
+
+## Contributing
+
+New contenders, bug reports and fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## License
 

@@ -2,6 +2,10 @@
 
 **Um briefing. Várias escolas de design. Uma votação às cegas.**
 
+[![CI](https://github.com/Luis-lhgdf/design-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/Luis-lhgdf/design-arena/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Luis-lhgdf/design-arena)](https://github.com/Luis-lhgdf/design-arena/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 [English](README.md)
 
 ![A arena ao vivo: uma versão pronta, as outras ainda desenhando](assets/arena-live.png)
@@ -73,7 +77,12 @@ Na arena dá para ver **lado a lado** ou **uma por vez** (setas ← →), em **d
 As concorrentes **não vêm junto** neste repositório: no primeiro uso, a arena baixa cada uma do
 repositório original (só a pasta da skill), então você sempre usa a versão mais recente, com a
 licença dos autores. Para adicionar uma concorrente, inclua uma entrada em
-[`skills/design-arena/contenders.json`](skills/design-arena/contenders.json).
+[`skills/design-arena/contenders.json`](skills/design-arena/contenders.json) (veja o
+[CONTRIBUTING.md](CONTRIBUTING.md)).
+
+Para fixar uma concorrente numa versão revisada, em vez da mais recente, inclua
+`"ref": "<tag ou commit>"` na entrada dela. O `arena.mjs install` mostra o commit baixado. O
+[SECURITY.md](SECURITY.md) explica em que a arena confia.
 
 ## Instalação
 
@@ -115,7 +124,7 @@ design-arena/  (este repositório = a skill)
     ├── contenders.json       quem disputa (adicione ou desligue concorrentes aqui)
     ├── templates/brief.md    o formato do brief que todas recebem
     └── scripts/
-        ├── arena.mjs         a ferramenta: hello · init · serve · event · wait · shoot · gallery · pick · stats · install
+        ├── arena.mjs         a ferramenta: hello · init · serve · event · wait · shoot · gallery · pick · stats · install · version
         └── arena-page.html   a página da arena (ao vivo e galeria salva usam a mesma)
 
 ~/.design-arena/  (na sua máquina, criada no primeiro uso)
@@ -144,6 +153,7 @@ O agente roda tudo sozinho; você só precisa disto se quiser mexer à mão.
 | `arena.mjs gallery <pasta>` | gera o `gallery.html` offline |
 | `arena.mjs stats` | taxa de vitória de cada skill |
 | `arena.mjs install [--all]` | baixa ou atualiza as concorrentes antes da hora |
+| `arena.mjs version` | a versão instalada do Design Arena |
 
 ## Custo
 
@@ -151,6 +161,13 @@ Cada concorrente faz um trabalho de design completo, então uma disputa custa ma
 de todas. Algumas skills são pesadas (a Taste Skill confere o resultado num navegador real). Use
 `--quick` ou `--only` para economizar. A saída é só de páginas estáticas, sem lógica de aplicativo,
 então os tokens vão para o design.
+
+## Como contribuir
+
+Novas concorrentes, relatos de bug e correções são bem-vindos: veja o
+[CONTRIBUTING.md](CONTRIBUTING.md) (em inglês, mas issues e PRs em português também valem). O que
+mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md). Problemas de segurança: veja o
+[SECURITY.md](SECURITY.md).
 
 ## Licença
 

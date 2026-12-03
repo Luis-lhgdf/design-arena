@@ -1,0 +1,37 @@
+name: Suggest a contender
+description: Propose a published design skill to compete in the arena
+labels: [contender]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Folder with SKILL.md inside the repository
+      placeholder: skills/my-design-skill
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      placeholder: MIT
+    validations:
+      required: true
+  - type: textarea
+    id: school
+    attributes:
+      label: What makes its approach different
+      description: One or two lines on its design school, compared with the current contenders.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example output
+      description: Optional. A screenshot of a page it designed, ideally from an arena run.
